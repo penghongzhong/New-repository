@@ -13,9 +13,9 @@ jobs:
       - name: Retrieve publicly distributed template class and BibTeX style
         run: |
           mkdir -p template
-          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/main/informs-template/informs4.cls' -o template/informs4.cls
-          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/main/informs-template/informs2014.bst' -o template/informs2014.bst
-          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/main/informs-template/template-informs.tex' -o template/template-informs.tex
+          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/master/informs-template/informs4.cls' -o template/informs4.cls
+          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/master/informs-template/informs2014.bst' -o template/informs2014.bst
+          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/master/informs-template/main.tex' -o template/main.tex
           test "$(wc -c < template/informs4.cls)" -gt 50000
           grep -m1 'ProvidesClass' template/informs4.cls
           sha256sum template/*
