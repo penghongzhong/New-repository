@@ -45,11 +45,15 @@ for key,cid in SPECS.items():
  ids=[x["_id"] for x in items]
  print("SERIES",key,len(ids),[x.get("i_showname","") for x in items])
  if not ids:continue
- payload={"cid":cid,"indicatorIds":ids,"daCatalogId":"","das":das,"showType":"2","dts":["2015YY-2024YY"],"rootId":ROOT}
- try:
-  resp=post(payload)
-  (OUT/f"{key}_data.json").write_text(json.dumps(resp,ensure_ascii=False,indent=2))
-  print("DATA",key,type(resp).__name__,str(resp)[:700],flush=True)
- except Exception as e: print("FETCH_ERROR",key,type(e).__name__,str(e),flush=True)
- time.sleep(1)
+ for yr in range(2015,2025):
+  payload={"cid":cid,"indicatorIds":ids,"daCatalogId":"","das":das,"showType":"2","dts":[f"{yr}YY-{yr}YY"],"rootId":ROOT}
+  try:
+   resp=post(payload)
+   if resp.get("success") is not True or len(resp.get("data",[])) != 31:
+    raise RuntimeError(f"Unexpected response {yr}: "+str(resp)[:300])
+   (OUT/f"{key}_{yr}_data.json").write_text(json.dumps(resp,ensure_ascii=False,indent=2))
+   good=sum(1 for a in resp["data"] for v in a.get("values",[]) if str(v.get("value","")).strip())
+   print("DATA",key,yr,"regions",len(resp["data"]),"nonmissing_values",good,flush=True)
+  except Exception as e: print("FETCH_ERROR",key,yr,type(e).__name__,str(e),flush=True)
+  time.sleep(.42)
 (OUT/"manifest.json").write_text(json.dumps({"root":ROOT,"provinces":das,"catalogs":SPECS,"years":[2015,2024]},ensure_ascii=False,indent=2))
