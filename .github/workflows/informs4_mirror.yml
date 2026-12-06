@@ -1,0 +1,24 @@
+name: Retrieve public INFORMS v4 style mirror for rendering
+on:
+  push:
+    branches: [mnsc-a-plus-template-20261206]
+    paths: [.github/workflows/informs4_mirror.yml]
+  workflow_dispatch:
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read}
+    steps:
+      - name: Retrieve publicly distributed template class and BibTeX style
+        run: |
+          mkdir -p template
+          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/main/informs-template/informs4.cls' -o template/informs4.cls
+          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/main/informs-template/informs2014.bst' -o template/informs2014.bst
+          curl -L --fail --retry 2 --max-time 45 'https://raw.githubusercontent.com/reijz/latex/main/informs-template/template-informs.tex' -o template/template-informs.tex
+          test "$(wc -c < template/informs4.cls)" -gt 50000
+          grep -m1 'ProvidesClass' template/informs4.cls
+          sha256sum template/*
+      - name: Upload style files
+        uses: actions/upload-artifact@v4
+        with: {name: informs4-public-author-style, path: template/}
