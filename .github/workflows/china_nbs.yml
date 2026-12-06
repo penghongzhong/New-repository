@@ -1,0 +1,22 @@
+name: Fetch official China NBS regional year indicator catalog
+on:
+  push:
+    branches: [china-pension-medical-empirical-20261206]
+    paths:
+      - ".github/workflows/china_nbs.yml"
+      - "research/china/nbs_*.py"
+  workflow_dispatch:
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install requests
+      - run: python research/china/nbs_catalog.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: official-nbs-china-regional-catalog, path: china_nbs_catalog/}
