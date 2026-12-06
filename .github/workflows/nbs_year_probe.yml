@@ -1,0 +1,19 @@
+name: Diagnose NBS multiyear API slicing
+on:
+  push:
+    branches: [china-pension-medical-empirical-20261206]
+    paths: [research/china/nbs_year_probe.py, .github/workflows/nbs_year_probe.yml]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install requests
+      - run: python research/china/nbs_year_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: nbs-year-slicing-diagnostics, path: nbs_year_mode_probe/}
