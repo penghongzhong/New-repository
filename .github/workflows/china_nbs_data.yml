@@ -1,0 +1,20 @@
+name: Retrieve official provincial pension medical insurance and consumption time series
+on:
+  push:
+    branches: [china-pension-medical-empirical-20261206]
+    paths: [.github/workflows/china_nbs_data.yml, research/china/nbs_data.py]
+  workflow_dispatch:
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install requests
+      - run: python research/china/nbs_data.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: official-china-provincial-pension-medical-consumption, path: china_nbs_raw_observations/}
