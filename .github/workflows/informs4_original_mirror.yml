@@ -1,0 +1,22 @@
+name: Obtain unchanged 2024 INFORMS class mirror
+on:
+  push:
+    branches: [mnsc-a-plus-template-20261206]
+    paths: [.github/workflows/informs4_original_mirror.yml]
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read}
+    steps:
+      - name: Fetch unmodified 2024 author class and BibTeX style
+        run: |
+          mkdir -p template
+          curl -L --fail --max-time 50 'https://raw.githubusercontent.com/FishermanLee/Missing-Data/main/template/Robust%20Decision%20Models%20%28Version%2019011%29/informs4.cls' -o template/informs4.cls
+          curl -L --fail --max-time 50 'https://raw.githubusercontent.com/reijz/latex/master/informs-template/informs2014.bst' -o template/informs2014.bst
+          test "$(wc -c < template/informs4.cls)" -gt 95000
+          grep -m1 '2024/06/03' template/informs4.cls
+          sha256sum template/*
+      - uses: actions/upload-artifact@v4
+        with: {name: informs4-original-mirror, path: template/}
