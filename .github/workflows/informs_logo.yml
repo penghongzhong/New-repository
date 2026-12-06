@@ -1,0 +1,23 @@
+name: Obtain INFORMS logo asset from original style distribution
+on:
+  push:
+    branches: [mnsc-a-plus-template-20261206]
+    paths: [.github/workflows/informs_logo.yml]
+  workflow_dispatch:
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read}
+    steps:
+      - name: Fetch publicly distributed template asset
+        run: |
+          mkdir -p assets
+          curl -L --fail --max-time 60 'https://raw.githubusercontent.com/FishermanLee/Missing-Data/main/template/Robust%20Decision%20Models%20%28Version%2019011%29/informs_Logo.eps' -o assets/informs_Logo.eps
+          test "$(wc -c < assets/informs_Logo.eps)" -gt 500000
+          if command -v gs >/dev/null; then
+            gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile=assets/informs_Logo.pdf assets/informs_Logo.eps
+          fi
+          sha256sum assets/*
+      - uses: actions/upload-artifact@v4
+        with: {name: informs4-official-logo-asset, path: assets/}
