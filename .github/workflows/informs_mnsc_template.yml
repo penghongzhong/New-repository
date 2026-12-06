@@ -1,0 +1,29 @@
+name: Fetch INFORMS Management Science Official Author Template
+on:
+  push:
+    branches:
+      - mnsc-a-plus-template-20261206
+    paths:
+      - '.github/workflows/informs_mnsc_template.yml'
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Retrieve official author style package
+        run: |
+          mkdir -p template
+          curl -L --fail --retry 3 --max-time 90 \
+            'https://pubsonline.informs.org/pb-assets/LaTeX/INFORMS-MNSC-Template-6-10-2024-1718048504857.zip' \
+            -o template/INFORMS-MNSC-Template.zip
+          unzip -t template/INFORMS-MNSC-Template.zip | tail -3
+          unzip -l template/INFORMS-MNSC-Template.zip | head -25
+      - name: Upload official archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-INFORMS-Management-Science-template
+          path: template/INFORMS-MNSC-Template.zip
+          if-no-files-found: error
