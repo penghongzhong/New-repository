@@ -8,6 +8,13 @@ urls={
 "chns_official":"https://www.cpc.unc.edu/projects/china/data/datasets/data_downloads",
 "charls_2023_download":"https://charls.charlsdata.com/documents/2229/download/zh-cn.html"
 }
+urls.update({
+"chns_longitudinal":"https://chns.cpc.unc.edu/data/datasets/longitudinal/",
+"cpc_data_portal":"https://data.cpc.unc.edu/projects/7/view",
+"cpc_api_projects":"https://data.cpc.unc.edu/api/projects/7",
+"cfps_dataverse_api":"https://opendata.pku.edu.cn/api/datasets/:persistentId/?persistentId=doi:10.18170/DVN/45LCSO",
+"icpsr_pensions":"https://www.openicpsr.org/openicpsr/project/111943/version/V1/view"
+})
 results={}
 s=requests.Session()
 s.headers.update({"User-Agent":"Academic research dataset provenance check (Mozilla/5.0)"})
@@ -17,7 +24,7 @@ for key,url in urls.items():
   try:preview=r.json()
   except Exception: preview=r.text[:4000]
   results[key]={"status":r.status_code,"url":r.url,"location":r.headers.get("Location"),
-    "content_type":r.headers.get("Content-Type"),"body":str(preview)[:15000]}
+    "content_type":r.headers.get("Content-Type"),"body":str(preview)[:20000]}
  except Exception as exc:results[key]={"error":str(exc)}
  print("PROBE",key,str(results[key])[:10000],flush=True)
 (o/"metadata.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
