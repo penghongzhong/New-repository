@@ -1,0 +1,28 @@
+name: Probe China authorized public microdata availability
+on:
+  push:
+    branches: [china-pension-medical-empirical-20261206]
+    paths:
+      - ".github/workflows/china_data_probe.yml"
+      - "research/china/**"
+  workflow_dispatch:
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install requirements
+        run: pip install requests
+      - name: Check official and open-access dataset metadata (no restrictions bypass)
+        run: python research/china/probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: china-public-dataset-probe
+          path: china_public_data_probe/
