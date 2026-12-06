@@ -26,5 +26,7 @@ for key,url in urls.items():
   results[key]={"status":r.status_code,"url":r.url,"location":r.headers.get("Location"),
     "content_type":r.headers.get("Content-Type"),"body":str(preview)[:20000]}
  except Exception as exc:results[key]={"error":str(exc)}
+ if key in {"cpc_data_portal","chns_longitudinal"}:
+    (o/(key+".html")).write_text(r.text if "r" in locals() else "",encoding="utf8")
  print("PROBE",key,str(results[key])[:10000],flush=True)
 (o/"metadata.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
